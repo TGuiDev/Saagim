@@ -10,8 +10,8 @@ const icons = [
 
 function DifferentialsSection() {
   return (
-    <section id="diferenciais" className="reveal mt-10 md:mt-12">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section id="diferenciais" className="mt-10 md:mt-12">
+      <div className="section-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="section-kicker">ディファレンシャル</span>
           <h2 className="section-title mt-3 font-display text-3xl theme-text sm:text-4xl md:text-5xl">Diferenciais</h2>
@@ -26,7 +26,7 @@ function DifferentialsSection() {
             <article
               key={item.title}
               data-variant={index % 4}
-              className="manga-card differential-card panel-reveal relative overflow-hidden p-5 sm:p-6"
+              className="manga-card differential-card relative overflow-hidden p-5 sm:p-6"
             >
               <div className="absolute right-4 top-4 rounded-full border border-[#f6ddd2]/30 bg-black/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#f6ddd2]/75">
                 0{index + 1}

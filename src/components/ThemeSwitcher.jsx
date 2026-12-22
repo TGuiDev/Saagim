@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { preloadHeroImages } from '../theme/heroImages'
 import { useTheme } from '../theme/useTheme'
 
 function ThemeSwitcher({ className = '' }) {
@@ -41,6 +42,8 @@ function ThemeSwitcher({ className = '' }) {
         type="button"
         ref={triggerRef}
         className="theme-switcher-trigger"
+        onPointerEnter={preloadHeroImages}
+        onFocus={preloadHeroImages}
         onClick={() => setOpen((prev) => !prev)}
         aria-label={`Tema atual: ${currentTheme.label}`}
         aria-expanded={open}
@@ -66,7 +69,8 @@ function ThemeSwitcher({ className = '' }) {
               '--theme-switcher-delay': `${index * 28}ms`,
             }}
             onClick={() => {
-              setThemeId(theme.id)
+              const rect = triggerRef.current.getBoundingClientRect()
+              setThemeId(theme.id, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
               setOpen(false)
             }}
           >
