@@ -36,30 +36,38 @@
   --theme-transition-radius: 0px;
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
 ::view-transition-old(root) {
-  animation: 350ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-out;
+  animation: none;
 }
 
 ::view-transition-new(root) {
-  animation: 350ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-in;
+  animation: 650ms cubic-bezier(0.65, 0, 0.35, 1) both theme-reveal;
 }
 
-@keyframes theme-fade-out {
+@keyframes theme-reveal {
   from {
-    opacity: 1;
+    clip-path: circle(0 at var(--theme-transition-x) var(--theme-transition-y));
   }
   to {
-    opacity: 0;
+    clip-path: circle(var(--theme-transition-radius) at var(--theme-transition-x) var(--theme-transition-y));
   }
 }
 
-@keyframes theme-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* A cor nova precisa estar pronta dentro do círculo, sem transição própria. */
+.theme-switching,
+.theme-switching body,
+.theme-switching body *,
+.is-entering {
+  transition: none !important;
 }
 
 * {
@@ -1059,7 +1067,7 @@ body {
   border-color: color-mix(in srgb, var(--theme-paper) 36%, transparent);
 }
 
-.faq-card[open] {
+.faq-card[data-expanded] {
   transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--theme-accent-soft) 38%, transparent);
   box-shadow: 0 30px 54px rgba(7, 2, 1, 0.42), inset 0 0 0 1px color-mix(in srgb, var(--theme-paper) 16%, transparent);
@@ -1114,16 +1122,24 @@ body {
   background: color-mix(in srgb, var(--theme-paper) 20%, transparent);
 }
 
+.faq-plus,
+.faq-minus {
+  transition: opacity 200ms ease, transform 280ms ease;
+}
+
 .faq-minus {
   opacity: 0;
+  transform: rotate(-90deg);
 }
 
-.faq-card[open] .faq-plus {
+.faq-card[data-expanded] .faq-plus {
   opacity: 0;
+  transform: rotate(90deg);
 }
 
-.faq-card[open] .faq-minus {
+.faq-card[data-expanded] .faq-minus {
   opacity: 1;
+  transform: none;
 }
 
 .faq-answer-wrap {
@@ -1217,5 +1233,124 @@ body {
   .icon-chip {
     width: 2.6rem;
     height: 2.6rem;
+  }
+}
+
+.character-float {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  /* Só desce: subir mostraria o corte inferior da imagem. */
+  animation: character-float 5s ease-in-out 1.4s infinite alternate;
+}
+
+.character-float > .character-art {
+  grid-area: 1 / 1;
+}
+
+@keyframes character-float {
+  to {
+    transform: translateY(10px);
+  }
+}
+
+.character-leave {
+  animation: character-leave 320ms ease-in both;
+}
+
+.character-enter {
+  animation: character-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+@keyframes character-leave {
+  to {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+@keyframes character-enter {
+  from {
+    opacity: 0;
+    transform: translateX(140px);
+  }
+}
+
+.discord-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.discord-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.discord-btn svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .discord-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.45);
+  }
+
+  .discord-btn:hover::after {
+    transform: translateX(100%);
+    transition: transform 520ms ease;
+  }
+
+  .discord-btn:hover svg {
+    transform: rotate(-10deg) scale(1.15);
+  }
+}
+
+.discord-btn:active {
+  transform: scale(0.95);
+  transition-duration: 80ms;
+}
+
+@media (max-width: 767px) {
+  .character-float {
+    animation-name: character-float-small;
+  }
+}
+
+@keyframes character-float-small {
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .character-leave {
+    display: none;
+  }
+
+  .differential-card:hover .icon-chip,
+  .faq-panel:hover,
+  .faq-card[data-expanded],
+  .discord-btn,
+  .discord-btn:hover,
+  .discord-btn:active,
+  .discord-btn:hover svg {
+    transform: none;
+  }
+
+  .discord-btn::after {
+    display: none;
   }
 }

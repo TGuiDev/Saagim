@@ -17,6 +17,17 @@ function applyThemeToDocument(theme) {
   }
 }
 
+function setTransitionOrigin({ x, y }) {
+  const { innerWidth, innerHeight } = window
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  const { style } = document.documentElement
+  style.setProperty('--theme-transition-x', `${x}px`)
+  style.setProperty('--theme-transition-y', `${y}px`)
+  style.setProperty('--theme-transition-radius', `${radius}px`)
+}
+
+let latestTransition = null
+
 export function ThemeProvider({ children }) {
   const [themeId, setThemeIdState] = useState(() => {
     const storedThemeId = typeof window !== 'undefined' ? window.localStorage.getItem(THEME_STORAGE_KEY) : null
@@ -33,7 +44,7 @@ export function ThemeProvider({ children }) {
     window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme.id)
   }, [currentTheme])
 
-  const setThemeId = useCallback((nextThemeId) => {
+  const setThemeId = useCallback((nextThemeId, origin = { x: window.innerWidth / 2, y: 0 }) => {
     if (nextThemeId === themeId) {
       return
     }
@@ -49,19 +60,24 @@ export function ThemeProvider({ children }) {
       return
     }
 
-    try {
-      document.startViewTransition(() => {
-        applyThemeToDocument(nextTheme)
-        window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme.id)
-        flushSync(() => {
-          setThemeIdState(nextThemeId)
-        })
-      })
-    } catch {
+    const root = document.documentElement
+    setTransitionOrigin(origin)
+    root.classList.add('theme-switching')
+
+    const transition = document.startViewTransition(() => {
       applyThemeToDocument(nextTheme)
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme.id)
-      setThemeIdState(nextThemeId)
-    }
+      flushSync(() => {
+        setThemeIdState(nextThemeId)
+      })
+    })
+    latestTransition = transition
+
+    // Uma nova troca interrompe a anterior e rejeita o ready dela.
+    transition.ready.catch(() => {})
+    transition.finished.finally(() => {
+      if (latestTransition === transition) root.classList.remove('theme-switching')
+    })
   }, [themeId])
 
   const value = useMemo(

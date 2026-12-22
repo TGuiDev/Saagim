@@ -31,13 +31,13 @@ const aboutTicker = [
 
 function AboutSection() {
   return (
-    <section id="sobre" className="reveal mt-10 md:mt-12">
+    <section id="sobre" className="mt-10 md:mt-12">
       <div className="section-shell relative overflow-hidden rounded-4xl border border-[#f6ddd2]/20 px-4 py-5 sm:px-6 md:px-8 md:py-8">
         <div className="section-grid-dots" aria-hidden="true" />
         <div className="slash-burst" aria-hidden="true" />
 
         <div className="relative z-10 grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:gap-6">
-          <div className="speech-bubble-card speech-bubble-card-lore panel-reveal p-5 sm:p-6 md:p-7">
+          <div className="speech-bubble-card speech-bubble-card-lore p-5 sm:p-6 md:p-7">
             <span className="section-kicker text-[#7b3128]! font-extrabold">サーバーについて</span>
             <h2 className="section-title mt-3 font-display text-3xl leading-none text-[#2f120d] sm:text-4xl md:text-5xl">Sobre o servidor</h2>
             <p className="mt-4 max-w-xl text-sm text-[#5e261d] sm:text-base">
@@ -56,7 +56,7 @@ function AboutSection() {
               const IconComponent = icon
 
               return (
-                <article key={title} className={`manga-card panel-reveal px-2 py-4 sm:p-5 ${index === 1 ? 'md:translate-x-4' : ''}`}>
+                <article key={title} className={`manga-card px-2 py-4 sm:p-5 ${index === 1 ? 'md:translate-x-4' : ''}`}>
                   <div className="flex items-start gap-3">
                     <span className="bg-[#f6ddd2]/20 p-2 rounded-lg"><IconComponent /></span>
                     <div>
